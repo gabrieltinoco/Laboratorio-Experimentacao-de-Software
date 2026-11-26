@@ -433,7 +433,7 @@ reps_censored_full: 3       # rodadas para consultas em censored_queries
 - Consumes: `load_results` (B-1.4)
 - Produces: `describe_by_cell(df, metric: str, by: tuple[str, ...] = ("engine","sf","workload","item")) -> pd.DataFrame` com `n, n_timeout, mean, sd, median, q1, q3, iqr, min, max, cv, geomean`. Usa só `valid == True`.
 
-- [ ] **Passo 1:** escrever `test_describe_columns`, `test_describe_ignores_invalid`, `test_describe_values` (mediana, IQR e média geométrica exatos) e `test_describe_counts_timeouts`. FAIL → implementar → PASS.
+- [x] **Passo 1:** escrever `test_describe_columns`, `test_describe_ignores_invalid`, `test_describe_values` (mediana, IQR e média geométrica exatos) e `test_describe_counts_timeouts`. FAIL → implementar → PASS.
 - [ ] **Passo 2:** **(integrante)** commit `feat(analysis): estatística descritiva por célula`.
 
 ### Tarefa A-2.2: Testes de hipótese, speedup e tamanho de efeito
@@ -448,7 +448,7 @@ reps_censored_full: 3       # rodadas para consultas em censored_queries
   - `holm(pvals: Sequence[float]) -> np.ndarray`
   - `compare_pair(df, metric: str, a: str, b: str, cell_cols=("sf","item")) -> pd.DataFrame`: uma linha por célula com `comparison ("a_vs_b"), n_a, n_b, n_timeout_a, n_timeout_b, shapiro_p_a, shapiro_p_b, test ("welch-log"|"mann-whitney"|"insuficiente"), stat, p, p_holm, reject_h0, cliffs_delta, magnitude, median_a, median_b, speedup (median_a/median_b), ci_low, ci_high`. O Holm é aplicado por `sf`.
   - `across_items(df, a: str, b: str, sf: float, workload: str = "olap") -> dict`: `{n_items, geomean_speedup, ci_low, ci_high, wilcoxon_stat, wilcoxon_p, wins_b}`. Usa a mediana por item de cada engine, `speedup_i = med_a/med_b`, `geomean = exp(mean(log speedup_i))`, faz bootstrap sobre os itens e aplica `scipy.stats.wilcoxon` em `log speedup_i`.
-- [ ] **Passo 1:** escrever os testes:
+- [x] **Passo 1:** escrever os testes:
   - `test_cliffs_delta_extremes`;
   - `test_magnitude_thresholds` (0,1 / 0,2 / 0,4 / 0,5);
   - `test_holm_known_values` (`[0.01, 0.04, 0.03]` → `[0.03, 0.06, 0.06]`);
@@ -473,14 +473,14 @@ reps_censored_full: 3       # rodadas para consultas em censored_queries
   - `decomposition_plot(across: dict, out: Path) -> Path`: geomean C2 (colunar) × C3 (paralelismo) × C1 (total), por sf.
   - `oltp_plot(df, out: Path) -> Path`: `ops_sec` e `p99_ms` por engine e operação.
   - CLI `python -m analysis.lab05.report --phase pilot|full`: roda `validate` → `describe_by_cell` → `compare_pair` (C1, C2, C3) → `across_items` → figuras em `analysis/figures/<phase>/` → `docs/07-resultados.md`. O doc tem tabelas Markdown, links das figuras e um parágrafo-modelo por hipótese ("rejeita/não rejeita H0, speedup geomean = …×, IC …, δ …").
-- [ ] **Passo 1:** `make analyze PHASE=pilot` gera o `docs/07` provisório sem erro. Abrir e conferir cada PNG.
+- [x] **Passo 1:** `make analyze PHASE=pilot` gera o `docs/07` provisório sem erro. Abrir e conferir cada PNG.
 - [ ] **Passo 2:** **(integrante)** commit `feat(analysis): gráficos e relatório automático`.
 
 ### Tarefa A-2.4: Ameaças à validade
 
 **Files:** Create: `docs/06-ameacas.md`
 
-- [ ] **Passo 1:** tabela *Tipo | Ameaça | Impacto | Mitigação | Status*, com ≥ 2 ameaças por tipo:
+- [x] **Passo 1:** tabela *Tipo | Ameaça | Impacto | Mitigação | Status*, com ≥ 2 ameaças por tipo:
 
   | Tipo | Ameaças | Mitigação |
   |---|---|---|

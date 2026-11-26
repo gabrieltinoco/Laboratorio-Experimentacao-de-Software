@@ -31,7 +31,7 @@ validate:
 	$(PYTHON) -c "import yaml,pandas as pd; from analysis.lab05.validate import validate; cfg=yaml.safe_load(open('bench/config.yaml',encoding='utf-8')); df=pd.read_csv('data/processed/results.csv') if __import__('pathlib').Path('data/processed/results.csv').exists() else pd.DataFrame(); problems=validate(df,cfg,'pilot' if 'pilot' in '$(PHASE)' else 'full'); print('\n'.join(problems)); raise SystemExit(1 if any(p.startswith('PROBLEMA') for p in problems) else 0)"
 
 analyze:
-	@echo "TODO (A-2.3): python -m analysis.lab05.report --phase $(PHASE)"
+	$(PYTHON) -m analysis.lab05.report --phase $(PHASE)
 
 dashboard:
 	@echo "TODO (B-3.2): streamlit run analysis/dashboard/app.py"
