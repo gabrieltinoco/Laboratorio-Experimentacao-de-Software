@@ -21,10 +21,10 @@ pilot:
 	$(MAKE) preflight
 	$(MAKE) data
 	$(PYTHON) -c "from bench.env_snapshot import snapshot; snapshot()"
-	$(PYTHON) -m bench.run_matrix --phase pilot --resume --out-dir data/raw/pilot-docker-v2
+	$(PYTHON) -m bench.run_matrix --phase pilot --resume --out-dir data/raw/pilot-docker-v3
 	$(MAKE) validate PHASE=pilot
 	$(PYTHON) -m analysis.lab05.pilot_report
-	$(PYTHON) -c "from pathlib import Path; from analysis.lab05.manifest import write_manifest; files=[p for p in Path('data/db').glob('*') if p.is_file() and p.suffix in {'.duckdb','.sqlite'}]+[Path('bench/config.yaml'),Path('data/raw/env.json'),Path('data/processed/results.csv')]+list(Path('data/raw/pilot-docker-v2').glob('*.json')); write_manifest(files, Path('data/manifest.json'))"
+	$(PYTHON) -c "from pathlib import Path; from analysis.lab05.manifest import write_manifest; files=[p for p in Path('data/db').glob('*') if p.is_file() and p.suffix in {'.duckdb','.sqlite'}]+[Path('bench/config.yaml'),Path('data/raw/env.json'),Path('data/processed/results.csv'),Path('docs/05-piloto.md')]+list(Path('data/raw/pilot-docker-v3').glob('*.json')); write_manifest(files, Path('data/manifest.json'))"
 
 run:
 	$(PYTHON) -m bench.run_matrix --phase full --resume --out-dir data/raw/full

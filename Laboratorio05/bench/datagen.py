@@ -26,6 +26,8 @@ SQLITE_INDEXES = [
     "CREATE UNIQUE INDEX IF NOT EXISTS supplier_s_suppkey_pk ON supplier(s_suppkey)",
 ]
 
+DATA_GENERATOR_VERSION = 2
+
 
 def _sha256(path: Path) -> str:
     digest = hashlib.sha256()
@@ -53,23 +55,26 @@ def _manifest_matches(out_dir: Path, sf: float) -> bool:
     data = json.loads(manifest.read_text(encoding="utf-8"))
     stem = f"tpch_sf{sf}"
     hashes = data.get("files", {})
+    versions = data.get("generator_versions", {})
     duckdb_path = out_dir / f"{stem}.duckdb"
     sqlite_path = out_dir / f"{stem}.sqlite"
     return (
-        duckdb_path.exists()
+        versions.get(str(sf)) == DATA_GENERATOR_VERSION
+        and duckdb_path.exists()
         and sqlite_path.exists()
         and hashes.get(_manifest_key(duckdb_path)) == _sha256(duckdb_path)
         and hashes.get(_manifest_key(sqlite_path)) == _sha256(sqlite_path)
     )
 
 
-def _record_hashes(out_dir: Path, paths: tuple[Path, Path]) -> None:
+def _record_hashes(out_dir: Path, paths: tuple[Path, Path], sf: float) -> None:
     manifest_path = _manifest_path(out_dir)
     if manifest_path.exists():
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     else:
         manifest = {"files": {}}
     files = manifest.setdefault("files", {})
+    manifest.setdefault("generator_versions", {})[str(sf)] = DATA_GENERATOR_VERSION
     for path in paths:
         files[_manifest_key(path)] = _sha256(path)
     manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
@@ -110,6 +115,7 @@ def generate(sf: float, out_dir: Path = Path("data/db")) -> tuple[Path, Path]:
         "orders": {"o_totalprice": "DOUBLE"},
         "part": {"p_retailprice": "DOUBLE"},
         "partsupp": {"ps_supplycost": "DOUBLE", "ps_availqty": "DOUBLE"},
+        "supplier": {"s_acctbal": "DOUBLE"},
     }
     for table in ("customer", "lineitem", "nation", "orders", "part", "partsupp", "region", "supplier"):
         columns = con.execute(f"DESCRIBE {table}").fetchall()
@@ -141,7 +147,7 @@ def generate(sf: float, out_dir: Path = Path("data/db")) -> tuple[Path, Path]:
         conn.cursor().execute(statement)
     conn.cursor().execute("ANALYZE")
     conn.close()
-    _record_hashes(out_dir, (duckdb_path, sqlite_path))
+    _record_hashes(out_dir, (duckdb_path, sqlite_path), sf)
 
     return duckdb_path, sqlite_path
 

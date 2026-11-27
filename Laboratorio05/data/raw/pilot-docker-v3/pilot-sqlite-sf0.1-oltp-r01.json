@@ -1,0 +1,42 @@
+{
+  "block": "pilot-sqlite-sf0.1-oltp-r01",
+  "timestamp_utc": "2026-11-27T10:48:35Z",
+  "env": {
+    "engine_version": "3.54.1",
+    "host_id": "1b22fdaea179"
+  },
+  "items": [
+    {
+      "item": "update",
+      "elapsed_ms": 3486.333391,
+      "ops_sec": 573.6686012769225,
+      "p99_ms": 4.744692,
+      "rows_returned": 0,
+      "result_hash": "",
+      "timeout": false,
+      "error": ""
+    },
+    {
+      "item": "point_select",
+      "elapsed_ms": 1084.4296,
+      "ops_sec": 1844.287540657319,
+      "p99_ms": 1.60032,
+      "rows_returned": 0,
+      "result_hash": "",
+      "timeout": false,
+      "error": ""
+    },
+    {
+      "item": "insert",
+      "elapsed_ms": 7238.253641,
+      "ops_sec": 276.3097425422205,
+      "p99_ms": 6.504708,
+      "rows_returned": 0,
+      "result_hash": "",
+      "timeout": false,
+      "error": ""
+    }
+  ],
+  "complete": true,
+  "peak_rss_mb": 53.63671875
+}

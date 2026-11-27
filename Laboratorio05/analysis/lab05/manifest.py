@@ -14,7 +14,8 @@ def _sha256(path: Path) -> str:
 def write_manifest(paths: list[Path], out: Path) -> None:
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    data = {"files": {}}
+    data = json.loads(out.read_text(encoding="utf-8")) if out.exists() else {}
+    data["files"] = {}
     for path in paths:
         path = Path(path)
         if path.exists():

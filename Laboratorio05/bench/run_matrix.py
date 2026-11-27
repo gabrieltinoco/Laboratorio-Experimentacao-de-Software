@@ -163,7 +163,7 @@ def main() -> None:
         execute_block(block, cfg, out_dir)
     raw_dirs = [out_dir]
     if args.phase == "full":
-        raw_dirs.insert(0, Path("data/raw/pilot-docker-v2"))
+        raw_dirs.insert(0, Path("data/raw/pilot-docker-v3"))
     consolidate_results(raw_dirs, cfg, Path("data/processed/results.csv"))
 
 

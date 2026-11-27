@@ -1,3 +1,5 @@
+import warnings
+
 import pandas as pd
 
 from analysis.lab05.validate import validate
@@ -17,6 +19,24 @@ def test_validate_flags_hash_mismatch():
 def test_validate_counts_timeouts():
     df = pd.DataFrame([{"timeout": True, "error": ""}])
     assert any("timeout" in item.lower() for item in validate(df, {}, "pilot"))
+
+
+def test_validate_skips_trend_test_for_constant_elapsed_times():
+    df = pd.DataFrame({
+        "phase": ["pilot"] * 3,
+        "engine": ["sqlite"] * 3,
+        "sf": [1.0] * 3,
+        "workload": ["olap"] * 3,
+        "item": ["q01"] * 3,
+        "order": [1, 2, 3],
+        "elapsed_ms": [10.0] * 3,
+        "timeout": [False] * 3,
+        "error": [None] * 3,
+    })
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        validate(df, {}, "pilot")
+    assert not caught
 
 
 def test_power_identical_near_alpha():

@@ -73,7 +73,7 @@ def validate(df: pd.DataFrame, cfg: dict, phase: str) -> list[str]:
     if not invalid.empty:
         problems.append(f"PROBLEMA: {len(invalid)} resultado(s) inválido(s) ou hash divergente")
     if "error" in results:
-        errors = results[results["error"].fillna("").astype(str).str.strip() != ""]
+        errors = results[results["error"].astype("string").fillna("").str.strip() != ""]
         if not errors.empty:
             problems.append(f"PROBLEMA: {len(errors)} resultado(s) com erro")
 
@@ -95,7 +95,11 @@ def validate(df: pd.DataFrame, cfg: dict, phase: str) -> list[str]:
     if trend_columns <= set(results.columns):
         for key, group in results.groupby(["engine", "sf", "workload", "item"], dropna=False):
             usable = group[["order", "elapsed_ms"]].dropna()
-            if len(usable) >= 3:
+            if (
+                len(usable) >= 3
+                and usable["order"].nunique() > 1
+                and usable["elapsed_ms"].nunique() > 1
+            ):
                 correlation = spearmanr(usable["order"], usable["elapsed_ms"])
                 if abs(correlation.statistic) > 0.3 and correlation.pvalue < 0.05:
                     engine, sf, workload, item = key

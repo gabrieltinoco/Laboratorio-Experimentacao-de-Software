@@ -46,11 +46,12 @@ def _write_config_decisions(cfg_path: Path, full_repetitions: int, censored: lis
 
 def generate_pilot_report(
     csv_path: Path = Path("data/processed/results.csv"),
-    raw_dir: Path = Path("data/raw/pilot-docker-v2"),
+    raw_dir: Path = Path("data/raw/pilot-docker-v3"),
     cfg_path: Path = Path("bench/config.yaml"),
     out_path: Path = Path("docs/05-piloto.md"),
 ) -> Path:
     cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
+    configured_repetitions = int(cfg["repetitions"]["full"])
     df = pd.read_csv(csv_path)
     df = df[df["phase"] == "pilot"].copy()
     problems = validate(df, cfg, "pilot")
@@ -71,6 +72,12 @@ def generate_pilot_report(
             selected_repetitions = candidate
             if fraction <= 0.20:
                 break
+
+    selected_power = candidate_power[selected_repetitions]
+    selected_underpowered = sum(power < 0.8 for _, _, power in selected_power)
+    selected_underpowered_fraction = (
+        selected_underpowered / len(selected_power) if selected_power else 1.0
+    )
 
     censored = []
     olap = df[df["workload"] == "olap"]
@@ -121,12 +128,25 @@ def generate_pilot_report(
         for (engine, sf, item), count in any_timeouts.items():
             timeout_table.append(f"| {engine} | {sf:g} | {item} | {count}/{pilot_reps} |")
 
-    power_table = [
-        "| sf | consulta | poder estimado (n=10, δ=0,33) |",
-        "|---:|---|---:|",
-    ]
-    for sf, item, power in pilot_power:
-        power_table.append(f"| {sf:g} | {item} | {power:.3f} |")
+    power_by_selected_cell = {(sf, item): power for sf, item, power in selected_power}
+    if selected_repetitions == 10:
+        power_table = [
+            "| sf | consulta | poder estimado (n=10, δ=0,33) |",
+            "|---:|---|---:|",
+        ]
+        for sf, item, power in pilot_power:
+            power_table.append(f"| {sf:g} | {item} | {power:.3f} |")
+    else:
+        power_by_10_cell = {(sf, item): power for sf, item, power in pilot_power}
+        power_table = [
+            f"| sf | consulta | poder (n=10, δ=0,33) | poder (n={selected_repetitions}, δ=0,33) |",
+            "|---:|---|---:|---:|",
+        ]
+        for sf, item, _ in pilot_power:
+            power_table.append(
+                f"| {sf:g} | {item} | {power_by_10_cell[(sf, item)]:.3f} | "
+                f"{power_by_selected_cell[(sf, item)]:.3f} |"
+            )
 
     warnings = [message for message in problems if message.startswith("AVISO")]
     warning_section = "\n".join(f"- {warning}" for warning in warnings) if warnings else "- Nenhum aviso de tendência ou outlier foi emitido."
@@ -147,15 +167,23 @@ def generate_pilot_report(
             target_query_seconds += float(per_item_medians.get(key, 0) or 0) / 1000
     projected_seconds = observed_wall_seconds * target_query_seconds / max(observed_query_seconds, 1)
     projected_hours = projected_seconds / 3600
+    evaluated_sample_sizes = ", ".join(str(size) for size in sorted(candidate_power))
     power_decision = (
         f"{underpowered}/{len(pilot_power)} células ({underpowered_fraction:.1%}) ficaram abaixo de 0,80 "
         "em n=10."
     )
     repetition_decision = (
         f"Repetições full mantidas em {selected_repetitions}."
-        if selected_repetitions == cfg["repetitions"]["full"]
-        else f"Repetições full aumentadas para {selected_repetitions} pelo critério de poder."
+        if selected_repetitions == configured_repetitions
+        else f"Repetições full aumentadas de {configured_repetitions} para {selected_repetitions} "
+        "pelo critério de poder."
     )
+    if selected_underpowered_fraction > 0.20:
+        repetition_decision += (
+            f" Mesmo em n={selected_repetitions}, {selected_underpowered}/{len(selected_power)} "
+            f"células ({selected_underpowered_fraction:.1%}) seguem abaixo de 0,80; "
+            "o alvo de poder não foi atingido no maior n avaliado."
+        )
     censored_decision = (
         f"Consultas adicionadas a `censored_queries`: {', '.join(censored)}."
         if censored
@@ -168,9 +196,10 @@ def generate_pilot_report(
 
 - Host: `{Path('data/raw/env.json').read_text(encoding='utf-8').strip()}`
 - Execução: 36 blocos em containers Docker independentes, com CPU/RAM limitadas conforme `bench/config.yaml`.
-- Diretório canônico da coleta: `data/raw/pilot-docker-v2/`. Os JSONs antigos em `data/raw/pilot/` são resultados preliminares executados fora de Docker, e `data/raw/pilot-docker/` contém uma tentativa interrompida com a imagem anterior; ambos foram preservados, mas excluídos deste relatório.
+- Diretório canônico da coleta: `data/raw/pilot-docker-v3/`. Os JSONs de `data/raw/pilot/` são resultados preliminares executados fora de Docker; `data/raw/pilot-docker/` contém uma tentativa interrompida; e `data/raw/pilot-docker-v2/` contém a coleta completa inicial, excluída porque a coluna `supplier.s_acctbal` foi armazenada como texto no SQLite e invalidou Q02. Esses dados foram preservados como evidência, mas não entram neste relatório.
 - Arquivos do piloto Docker completos: {len(raw_files)}/36.
 - Janela observada pelos horários dos JSONs: {(observed_wall_seconds / 60):.1f} minutos.
+- A janela inclui a repetição corretiva de três blocos e pausas entre execuções; a estimativa abaixo é conservadora, não tempo líquido de CPU.
 - Validação: sem problemas bloqueantes.
 
 ## Medianas por tratamento, escala e item
@@ -187,7 +216,7 @@ def generate_pilot_report(
 
 ## Poder estatístico para C1
 
-C1 compara SQLite com DuckDB t4. O poder foi estimado com reamostragem do piloto, teste Mann–Whitney bilateral, α=0,05, n=10 e efeito alvo |δ|=0,33 (2.000 simulações por célula).
+C1 compara SQLite com DuckDB t4. O poder foi estimado com reamostragem do piloto e teste Mann–Whitney bilateral, α=0,05, efeito alvo |δ|=0,33 e 2.000 simulações por célula. Tamanhos amostrais avaliados: n={evaluated_sample_sizes}; a tabela mostra n=10 e o n selecionado.
 
 {chr(10).join(power_table)}
 

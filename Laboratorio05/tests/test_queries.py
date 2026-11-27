@@ -24,3 +24,14 @@ def test_results_match_across_engines(tmp_path, number):
     sqlite_rows = conn.cursor().execute(sql_sqlite).fetchall()
     conn.close()
     assert result_hash(duck_rows) == result_hash(sqlite_rows)
+
+
+def test_q02_matches_at_scale_factor_0_1(tmp_path):
+    duckdb_path, sqlite_path = generate(0.1, tmp_path)
+    con = duckdb.connect(str(duckdb_path), read_only=True)
+    duck_rows = con.execute(load_query("duckdb", "q02")).fetchall()
+    con.close()
+    conn = apsw.Connection(str(sqlite_path))
+    sqlite_rows = conn.cursor().execute(load_query("sqlite", "q02")).fetchall()
+    conn.close()
+    assert result_hash(duck_rows) == result_hash(sqlite_rows)

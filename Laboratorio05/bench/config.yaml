@@ -29,9 +29,9 @@ duckdb_settings:
   memory_limit: "4GB"
 
 timeout_ms: 120000          # por consulta
-censored_queries: []        # preenchido após o piloto (ver B-1.4)
+censored_queries: [q05, q07, q09, q14, q15]        # decisão derivada do piloto
 
 limits: { cpus: 4, mem_gb: 8 }
 
-repetitions: { pilot: 3, full: 10 }   # rodadas (blocos) por (engine, sf, workload)
+repetitions: { pilot: 3, full: 40 }   # rodadas (blocos) por (engine, sf, workload)
 reps_censored_full: 3       # rodadas para consultas em censored_queries
