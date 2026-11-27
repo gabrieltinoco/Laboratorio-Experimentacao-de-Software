@@ -1,0 +1,232 @@
+{
+  "block": "pilot-duckdb_t4-sf1-olap-r03",
+  "timestamp_utc": "2026-11-27T10:47:23Z",
+  "env": {
+    "engine_version": "2.0.0",
+    "host_id": "b5fd28d29bd6"
+  },
+  "items": [
+    {
+      "item": "q17",
+      "elapsed_ms": 481.271734,
+      "ops_sec": NaN,
+      "p99_ms": NaN,
+      "rows_returned": 1,
+      "result_hash": "84d54e9ec3fb952f",
+      "timeout": false,
+      "error": ""
+    },
+    {
+      "item": "q09",
+      "elapsed_ms": 783.385185,
+      "ops_sec": NaN,
+      "p99_ms": NaN,
+      "rows_returned": 175,
+      "result_hash": "583fb2c10aa46ff1",
+      "timeout": false,
+      "error": ""
+    },
+    {
+      "item": "q08",
+      "elapsed_ms": 105.435129,
+      "ops_sec": NaN,
+      "p99_ms": NaN,
+      "rows_returned": 2,
+      "result_hash": "ac66ce7f5d3e0cd3",
+      "timeout": false,
+      "error": ""
+    },
+    {
+      "item": "q01",
+      "elapsed_ms": 242.358477,
+      "ops_sec": NaN,
+      "p99_ms": NaN,
+      "rows_returned": 4,
+      "result_hash": "9621b5c2eb18e350",
+      "timeout": false,
+      "error": ""
+    },
+    {
+      "item": "q12",
+      "elapsed_ms": 211.794795,
+      "ops_sec": NaN,
+      "p99_ms": NaN,
+      "rows_returned": 2,
+      "result_hash": "58a5552950f30348",
+      "timeout": false,
+      "error": ""
+    },
+    {
+      "item": "q04",
+      "elapsed_ms": 46.344926,
+      "ops_sec": NaN,
+      "p99_ms": NaN,
+      "rows_returned": 5,
+      "result_hash": "3adf1d345a9cc892",
+      "timeout": false,
+      "error": ""
+    },
+    {
+      "item": "q16",
+      "elapsed_ms": 108.004055,
+      "ops_sec": NaN,
+      "p99_ms": NaN,
+      "rows_returned": 18314,
+      "result_hash": "55c4199ce0e959e4",
+      "timeout": false,
+      "error": ""
+    },
+    {
+      "item": "q11",
+      "elapsed_ms": 63.497607,
+      "ops_sec": NaN,
+      "p99_ms": NaN,
+      "rows_returned": 1048,
+      "result_hash": "aaafac1c559fb832",
+      "timeout": false,
+      "error": ""
+    },
+    {
+      "item": "q19",
+      "elapsed_ms": 96.818789,
+      "ops_sec": NaN,
+      "p99_ms": NaN,
+      "rows_returned": 1,
+      "result_hash": "b0a662be9434adf2",
+      "timeout": false,
+      "error": ""
+    },
+    {
+      "item": "q15",
+      "elapsed_ms": 69.561206,
+      "ops_sec": NaN,
+      "p99_ms": NaN,
+      "rows_returned": 1,
+      "result_hash": "2fcb45f420978d6c",
+      "timeout": false,
+      "error": ""
+    },
+    {
+      "item": "q06",
+      "elapsed_ms": 28.757972,
+      "ops_sec": NaN,
+      "p99_ms": NaN,
+      "rows_returned": 1,
+      "result_hash": "0f37f2d31b8559b5",
+      "timeout": false,
+      "error": ""
+    },
+    {
+      "item": "q02",
+      "elapsed_ms": 30.742202,
+      "ops_sec": NaN,
+      "p99_ms": NaN,
+      "rows_returned": 100,
+      "result_hash": "6baf222c59b5f3b7",
+      "timeout": false,
+      "error": ""
+    },
+    {
+      "item": "q22",
+      "elapsed_ms": 122.949815,
+      "ops_sec": NaN,
+      "p99_ms": NaN,
+      "rows_returned": 7,
+      "result_hash": "5c776324408d1e57",
+      "timeout": false,
+      "error": ""
+    },
+    {
+      "item": "q13",
+      "elapsed_ms": 378.983425,
+      "ops_sec": NaN,
+      "p99_ms": NaN,
+      "rows_returned": 42,
+      "result_hash": "de8c238745423148",
+      "timeout": false,
+      "error": ""
+    },
+    {
+      "item": "q05",
+      "elapsed_ms": 50.351669,
+      "ops_sec": NaN,
+      "p99_ms": NaN,
+      "rows_returned": 5,
+      "result_hash": "cb3dfbcfafc9a67d",
+      "timeout": false,
+      "error": ""
+    },
+    {
+      "item": "q20",
+      "elapsed_ms": 46.60334,
+      "ops_sec": NaN,
+      "p99_ms": NaN,
+      "rows_returned": 186,
+      "result_hash": "fa05b4b77be80954",
+      "timeout": false,
+      "error": ""
+    },
+    {
+      "item": "q03",
+      "elapsed_ms": 49.264505,
+      "ops_sec": NaN,
+      "p99_ms": NaN,
+      "rows_returned": 10,
+      "result_hash": "2ba8bd477b919a50",
+      "timeout": false,
+      "error": ""
+    },
+    {
+      "item": "q10",
+      "elapsed_ms": 177.940303,
+      "ops_sec": NaN,
+      "p99_ms": NaN,
+      "rows_returned": 20,
+      "result_hash": "e4c47d3043a2f843",
+      "timeout": false,
+      "error": ""
+    },
+    {
+      "item": "q18",
+      "elapsed_ms": 128.223632,
+      "ops_sec": NaN,
+      "p99_ms": NaN,
+      "rows_returned": 57,
+      "result_hash": "cfffe3a9482a0b97",
+      "timeout": false,
+      "error": ""
+    },
+    {
+      "item": "q14",
+      "elapsed_ms": 28.048226,
+      "ops_sec": NaN,
+      "p99_ms": NaN,
+      "rows_returned": 1,
+      "result_hash": "cdb3029ed365b2ba",
+      "timeout": false,
+      "error": ""
+    },
+    {
+      "item": "q21",
+      "elapsed_ms": 81.900491,
+      "ops_sec": NaN,
+      "p99_ms": NaN,
+      "rows_returned": 100,
+      "result_hash": "694db1bf95fdca46",
+      "timeout": false,
+      "error": ""
+    },
+    {
+      "item": "q07",
+      "elapsed_ms": 45.094992,
+      "ops_sec": NaN,
+      "p99_ms": NaN,
+      "rows_returned": 4,
+      "result_hash": "c17e082210229179",
+      "timeout": false,
+      "error": ""
+    }
+  ],
+  "complete": true,
+  "peak_rss_mb": 81.25
+}

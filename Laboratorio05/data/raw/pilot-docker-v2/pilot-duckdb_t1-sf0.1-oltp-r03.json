@@ -1,0 +1,42 @@
+{
+  "block": "pilot-duckdb_t1-sf0.1-oltp-r03",
+  "timestamp_utc": "2026-11-27T10:48:03Z",
+  "env": {
+    "engine_version": "2.0.0",
+    "host_id": "c77b46ba2608"
+  },
+  "items": [
+    {
+      "item": "insert",
+      "elapsed_ms": 11611.906529,
+      "ops_sec": 172.23700475069506,
+      "p99_ms": 10.434671,
+      "rows_returned": 0,
+      "result_hash": "",
+      "timeout": false,
+      "error": ""
+    },
+    {
+      "item": "point_select",
+      "elapsed_ms": 1431.483678,
+      "ops_sec": 1397.1518018244565,
+      "p99_ms": 2.108705,
+      "rows_returned": 0,
+      "result_hash": "",
+      "timeout": false,
+      "error": ""
+    },
+    {
+      "item": "update",
+      "elapsed_ms": 2878.976962,
+      "ops_sec": 694.6912137187153,
+      "p99_ms": 5.348489,
+      "rows_returned": 0,
+      "result_hash": "",
+      "timeout": false,
+      "error": ""
+    }
+  ],
+  "complete": true,
+  "peak_rss_mb": 71.07421875
+}
