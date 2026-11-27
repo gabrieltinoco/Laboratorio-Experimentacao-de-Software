@@ -1,10 +1,15 @@
 import time
 import threading
+import argparse
+import json
+import platform
 from pathlib import Path
+import sys
 
 import apsw
 import duckdb
 import psutil
+import yaml
 
 from bench import load_query
 from bench.oltp import run_oltp
@@ -27,9 +32,13 @@ def run_block(block, cfg: dict) -> dict:
             conn.execute(f"SET threads={cfg['engines'][block.engine]['threads']}")
         conn.execute("SET memory_limit=?", [cfg["duckdb_settings"]["memory_limit"]])
     else:
-        conn = apsw.Connection(str(db_path))
-        conn.cursor().execute("PRAGMA journal_mode=WAL")
-        conn.cursor().execute("PRAGMA synchronous=NORMAL")
+        read_only = block.workload == "olap"
+        flags = apsw.SQLITE_OPEN_READONLY | apsw.SQLITE_OPEN_URI if read_only else apsw.SQLITE_OPEN_READWRITE
+        path = f"file:{db_path.as_posix()}?immutable=1" if read_only else str(db_path)
+        conn = apsw.Connection(path, flags=flags)
+        if block.workload == "oltp":
+            conn.cursor().execute("PRAGMA journal_mode=WAL")
+            conn.cursor().execute("PRAGMA synchronous=NORMAL")
         conn.cursor().execute("PRAGMA cache_size=-262144")
 
     try:
@@ -50,6 +59,7 @@ def run_block(block, cfg: dict) -> dict:
 
             start = time.perf_counter_ns()
             watchdog = None
+            timeout_fired = threading.Event()
             try:
                 if block.workload == "oltp":
                     result = run_oltp(
@@ -64,6 +74,7 @@ def run_block(block, cfg: dict) -> dict:
                     p99_ms = result["p99_ms"]
                 else:
                     def interrupt():
+                        timeout_fired.set()
                         conn.interrupt()
 
                     watchdog = threading.Timer(timeout_ms / 1000, interrupt)
@@ -81,10 +92,12 @@ def run_block(block, cfg: dict) -> dict:
                         rows_returned = len(rows)
                         hash_value = result_hash([tuple(row) for row in rows])
             except Exception as exc:
-                error = str(exc)
                 elapsed_ms = (time.perf_counter_ns() - start) / 1_000_000
-                if elapsed_ms >= timeout_ms * 0.8:
+                if timeout_fired.is_set():
                     timeout = True
+                    elapsed_ms = float(timeout_ms)
+                else:
+                    error = str(exc)
             finally:
                 if watchdog is not None:
                     watchdog.cancel()
@@ -104,10 +117,27 @@ def run_block(block, cfg: dict) -> dict:
 
     return {
         "block": block.block_id,
+        "timestamp_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "env": {
-            "engine_version": duckdb.__version__ if engine_kind == "duckdb" else apsw.sqlitelibversion()
+            "engine_version": duckdb.__version__ if engine_kind == "duckdb" else apsw.sqlitelibversion(),
+            "host_id": platform.node(),
         },
         "items": items,
         "complete": True,
         "peak_rss_mb": process.memory_info().rss / (1024 * 1024),
     }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--block-json", required=True)
+    args = parser.parse_args()
+    payload = json.loads(args.block_json)
+    block = __import__("bench.schedule", fromlist=["Block"]).Block(**payload["block"])
+    result = run_block(block, payload["config"])
+    json.dump(result, sys.stdout, ensure_ascii=False)
+    sys.stdout.write("\n")
+
+
+if __name__ == "__main__":
+    main()

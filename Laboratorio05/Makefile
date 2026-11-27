@@ -6,7 +6,7 @@ PHASE  ?= pilot
 .PHONY: help test preflight data pilot run validate analyze dashboard
 
 help:
-	@echo "Alvos: test | preflight | data | pilot | run | validate | analyze PHASE=pilot|full | dashboard"
+	@echo "Alvos: test | preflight | data | pilot | run | validate PHASE=pilot|full | analyze PHASE=pilot|full | dashboard"
 
 test:
 	$(PYTHON) -m pytest
@@ -19,16 +19,18 @@ data:
 
 pilot:
 	$(MAKE) preflight
+	$(MAKE) data
 	$(PYTHON) -c "from bench.env_snapshot import snapshot; snapshot()"
-	$(PYTHON) -m bench.run_matrix --phase pilot --resume
-	$(MAKE) validate
-	$(PYTHON) -c "from pathlib import Path; from analysis.lab05.manifest import write_manifest; write_manifest([p for p in (Path('data/db')).glob('*') if p.is_file()], Path('data/manifest.json'))"
+	$(PYTHON) -m bench.run_matrix --phase pilot --resume --out-dir data/raw/pilot-docker-v2
+	$(MAKE) validate PHASE=pilot
+	$(PYTHON) -m analysis.lab05.pilot_report
+	$(PYTHON) -c "from pathlib import Path; from analysis.lab05.manifest import write_manifest; files=[p for p in Path('data/db').glob('*') if p.is_file() and p.suffix in {'.duckdb','.sqlite'}]+[Path('bench/config.yaml'),Path('data/raw/env.json'),Path('data/processed/results.csv')]+list(Path('data/raw/pilot-docker-v2').glob('*.json')); write_manifest(files, Path('data/manifest.json'))"
 
 run:
-	$(PYTHON) -m bench.run_matrix --phase full --resume
+	$(PYTHON) -m bench.run_matrix --phase full --resume --out-dir data/raw/full
 
 validate:
-	$(PYTHON) -c "import yaml,pandas as pd; from analysis.lab05.validate import validate; cfg=yaml.safe_load(open('bench/config.yaml',encoding='utf-8')); df=pd.read_csv('data/processed/results.csv') if __import__('pathlib').Path('data/processed/results.csv').exists() else pd.DataFrame(); problems=validate(df,cfg,'pilot' if 'pilot' in '$(PHASE)' else 'full'); print('\n'.join(problems)); raise SystemExit(1 if any(p.startswith('PROBLEMA') for p in problems) else 0)"
+	$(PYTHON) -m analysis.lab05.validate --phase $(PHASE)
 
 analyze:
 	$(PYTHON) -m analysis.lab05.report --phase $(PHASE)

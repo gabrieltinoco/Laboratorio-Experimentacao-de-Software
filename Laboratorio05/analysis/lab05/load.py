@@ -47,7 +47,7 @@ def _is_valid(row, refs: dict) -> bool:
     if row.get("workload") != "olap":
         return True
     ref = refs.get((row["sf"], row["item"]))
-    return ref is None or row.get("result_hash") == ref  # sem referência: não dá para checar
+    return ref is not None and row.get("result_hash") == ref
 
 
 def normalize_results(df: pd.DataFrame, cfg: dict | None = None, host_id: str | None = None) -> pd.DataFrame:

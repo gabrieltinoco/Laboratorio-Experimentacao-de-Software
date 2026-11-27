@@ -1,7 +1,7 @@
 import hashlib
 from datetime import date, datetime
-from math import isnan
-from decimal import Decimal, ROUND_DOWN
+from math import isnan, ulp
+from decimal import Decimal, ROUND_HALF_UP
 
 
 def _normalize(value):
@@ -10,17 +10,17 @@ def _normalize(value):
     if isinstance(value, float):
         if isnan(value):
             return "NaN"
-        epsilon = Decimal("0.000001")
         decimal_value = Decimal(str(value))
-        adjusted = decimal_value + epsilon if decimal_value >= 0 else decimal_value - epsilon
-        return float(adjusted.quantize(Decimal("0.01"), rounding=ROUND_DOWN))
+        epsilon = Decimal(str(ulp(value) * 2))
+        adjusted = decimal_value + epsilon if value >= 0 else decimal_value - epsilon
+        return float(adjusted.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
     if isinstance(value, Decimal):
-        return float(value.quantize(Decimal("0.01"), rounding=ROUND_DOWN))
+        return float(value.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
     if isinstance(value, str):
         try:
-            numeric = float(value)
             if value.strip() and "." in value:
-                return float(Decimal(value).quantize(Decimal("0.01"), rounding=ROUND_DOWN))
+                numeric = float(value)
+                return _normalize(numeric)
         except ValueError:
             pass
     return value

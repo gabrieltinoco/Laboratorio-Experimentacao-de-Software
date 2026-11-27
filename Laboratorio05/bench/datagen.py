@@ -7,15 +7,23 @@ import duckdb
 
 
 SQLITE_INDEXES = [
+    "CREATE UNIQUE INDEX IF NOT EXISTS customer_c_custkey_pk ON customer(c_custkey)",
     "CREATE INDEX IF NOT EXISTS lineitem_l_orderkey_idx ON lineitem(l_orderkey)",
     "CREATE INDEX IF NOT EXISTS lineitem_l_partkey_idx ON lineitem(l_partkey)",
     "CREATE INDEX IF NOT EXISTS lineitem_l_suppkey_idx ON lineitem(l_suppkey)",
+    "CREATE UNIQUE INDEX IF NOT EXISTS lineitem_l_orderkey_linenumber_pk ON lineitem(l_orderkey, l_linenumber)",
+    "CREATE UNIQUE INDEX IF NOT EXISTS nation_n_nationkey_pk ON nation(n_nationkey)",
+    "CREATE UNIQUE INDEX IF NOT EXISTS orders_o_orderkey_pk ON orders(o_orderkey)",
     "CREATE INDEX IF NOT EXISTS orders_o_custkey_idx ON orders(o_custkey)",
+    "CREATE UNIQUE INDEX IF NOT EXISTS part_p_partkey_pk ON part(p_partkey)",
     "CREATE INDEX IF NOT EXISTS partsupp_ps_partkey_idx ON partsupp(ps_partkey)",
     "CREATE INDEX IF NOT EXISTS partsupp_ps_suppkey_idx ON partsupp(ps_suppkey)",
+    "CREATE UNIQUE INDEX IF NOT EXISTS partsupp_ps_partkey_suppkey_pk ON partsupp(ps_partkey, ps_suppkey)",
+    "CREATE UNIQUE INDEX IF NOT EXISTS region_r_regionkey_pk ON region(r_regionkey)",
     "CREATE INDEX IF NOT EXISTS customer_c_nationkey_idx ON customer(c_nationkey)",
     "CREATE INDEX IF NOT EXISTS supplier_s_nationkey_idx ON supplier(s_nationkey)",
     "CREATE INDEX IF NOT EXISTS nation_n_regionkey_idx ON nation(n_regionkey)",
+    "CREATE UNIQUE INDEX IF NOT EXISTS supplier_s_suppkey_pk ON supplier(s_suppkey)",
 ]
 
 
@@ -27,8 +35,19 @@ def _sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+def _manifest_path(out_dir: Path) -> Path:
+    return out_dir.parent / "manifest.json" if out_dir.name == "db" else out_dir / "manifest.json"
+
+
+def _manifest_key(path: Path) -> str:
+    try:
+        return path.resolve().relative_to(Path.cwd().resolve()).as_posix()
+    except ValueError:
+        return path.resolve().as_posix()
+
+
 def _manifest_matches(out_dir: Path, sf: float) -> bool:
-    manifest = out_dir.parent / "manifest.json"
+    manifest = _manifest_path(out_dir)
     if not manifest.exists():
         return False
     data = json.loads(manifest.read_text(encoding="utf-8"))
@@ -39,9 +58,21 @@ def _manifest_matches(out_dir: Path, sf: float) -> bool:
     return (
         duckdb_path.exists()
         and sqlite_path.exists()
-        and hashes.get(duckdb_path.as_posix()) == _sha256(duckdb_path)
-        and hashes.get(sqlite_path.as_posix()) == _sha256(sqlite_path)
+        and hashes.get(_manifest_key(duckdb_path)) == _sha256(duckdb_path)
+        and hashes.get(_manifest_key(sqlite_path)) == _sha256(sqlite_path)
     )
+
+
+def _record_hashes(out_dir: Path, paths: tuple[Path, Path]) -> None:
+    manifest_path = _manifest_path(out_dir)
+    if manifest_path.exists():
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    else:
+        manifest = {"files": {}}
+    files = manifest.setdefault("files", {})
+    for path in paths:
+        files[_manifest_key(path)] = _sha256(path)
+    manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
 
 
 def generate(sf: float, out_dir: Path = Path("data/db")) -> tuple[Path, Path]:
@@ -50,7 +81,7 @@ def generate(sf: float, out_dir: Path = Path("data/db")) -> tuple[Path, Path]:
     duckdb_path = out_dir / f"tpch_sf{sf}.duckdb"
     sqlite_path = out_dir / f"tpch_sf{sf}.sqlite"
 
-    if duckdb_path.exists() and sqlite_path.exists():
+    if _manifest_matches(out_dir, sf):
         return duckdb_path, sqlite_path
 
     for path in (duckdb_path, sqlite_path):
@@ -110,6 +141,7 @@ def generate(sf: float, out_dir: Path = Path("data/db")) -> tuple[Path, Path]:
         conn.cursor().execute(statement)
     conn.cursor().execute("ANALYZE")
     conn.close()
+    _record_hashes(out_dir, (duckdb_path, sqlite_path))
 
     return duckdb_path, sqlite_path
 

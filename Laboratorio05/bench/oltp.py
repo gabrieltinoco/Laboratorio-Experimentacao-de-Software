@@ -6,14 +6,23 @@ from typing import Literal
 def run_oltp(conn, kind: str, op: Literal["point_select", "insert", "update"], n_ops: int, seed: int) -> dict:
     rng = random.Random(seed)
     latencies_ns = []
-    start = time.perf_counter_ns()
 
     if kind == "duckdb":
+        max_key = int(conn.execute("SELECT MAX(o_orderkey) FROM orders").fetchone()[0])
         if op == "insert":
             conn.execute("DROP TABLE IF EXISTS orders_bench")
             conn.execute("CREATE TABLE orders_bench AS SELECT * FROM orders WHERE FALSE")
+    else:
+        cursor = conn.cursor()
+        max_key = int(cursor.execute("SELECT MAX(o_orderkey) FROM orders").fetchone()[0])
+        if op == "insert":
+            cursor.execute("DROP TABLE IF EXISTS orders_bench")
+            cursor.execute("CREATE TABLE orders_bench AS SELECT * FROM orders WHERE 0")
+
+    start = time.perf_counter_ns()
+    if kind == "duckdb":
         for _ in range(n_ops):
-            key = rng.randint(1, 1500000)
+            key = rng.randint(1, max_key)
             operation_start = time.perf_counter_ns()
             if op == "point_select":
                 conn.execute("SELECT * FROM orders WHERE o_orderkey = ?", [key]).fetchone()
@@ -27,12 +36,8 @@ def run_oltp(conn, kind: str, op: Literal["point_select", "insert", "update"], n
                 conn.execute("UPDATE orders SET o_comment = 'benchmark' WHERE o_orderkey = ?", [key])
             latencies_ns.append(time.perf_counter_ns() - operation_start)
     else:
-        cursor = conn.cursor()
-        if op == "insert":
-            cursor.execute("DROP TABLE IF EXISTS orders_bench")
-            cursor.execute("CREATE TABLE orders_bench AS SELECT * FROM orders WHERE 0")
         for _ in range(n_ops):
-            key = rng.randint(1, 1500000)
+            key = rng.randint(1, max_key)
             operation_start = time.perf_counter_ns()
             if op == "point_select":
                 cursor.execute("SELECT * FROM orders WHERE o_orderkey = ?", (key,))
